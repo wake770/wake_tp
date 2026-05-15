@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💝 我想对你说...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #ffebf0 0%, #ffe4ec 25%, #ffcce0 50%, #ffb3d1 75%, #ff99c2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .background-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 182, 193, 0.6);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .heart-wrapper {
+            position: relative;
+            margin-bottom: 40px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .heart-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .heart-wrapper:active {
+            transform: scale(0.95);
+        }
+
+        .heart {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(145deg, #ff6b8a, #ff4757);
+            position: relative;
+            transform: rotate(-45deg);
+            animation: heartbeat 1.5s ease-in-out infinite;
+            box-shadow: 
+                0 10px 40px rgba(255, 71, 87, 0.4),
+                0 20px 60px rgba(255, 107, 138, 0.3),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            width: 200px;
+            height: 200px;
+            background: inherit;
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: inset 0 -5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .heart::before {
+            top: -100px;
+            left: 0;
+        }
+
+        .heart::after {
+            top: 0;
+            left: 100px;
+        }
+
+        .heart-inner {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(145deg, #ff8fab, #ffa8b8);
+            transform: rotate(-45deg);
+            top: 40px;
+            left: 40px;
+            animation: innerGlow 2s ease-in-out infinite;
+        }
+
+        .heart-inner::before,
+        .heart-inner::after {
+            content: '';
+            width: 120px;
+            height: 120px;
+            background: inherit;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart-inner::before {
+            top: -60px;
+            left: 0;
+        }
+
+        .heart-inner::after {
+            top: 0;
+            left: 60px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: rotate(-45deg) scale(1);
+            }
+            25% {
+                transform: rotate(-45deg) scale(1.05);
+            }
+            50% {
+                transform: rotate(-45deg) scale(1);
+            }
+            75% {
+                transform: rotate(-45deg) scale(1.02);
+            }
+        }
+
+        @keyframes innerGlow {
+            0%, 100% {
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .shine {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            top: 30px;
+            left: 60px;
+            animation: shine 3s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.2);
+            }
+        }
+
+        .text-container {
+            text-align: center;
+            max-width: 600px;
+            opacity: 0;
+            animation: fadeInUp 2s ease-out forwards;
+            animation-delay: 1s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #c0392b;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .message {
+            font-size: 1.3rem;
+            color: #e74c3c;
+            line-height: 2;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .signature {
+            font-size: 1.1rem;
+            color: #d35400;
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+
+        .extra-info {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.8s ease;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 0 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(255, 182, 193, 0.3);
+        }
+
+        .extra-info.visible {
+            opacity: 1;
+            max-height: 300px;
+            padding: 30px;
+        }
+
+        .extra-title {
+            font-size: 1.5rem;
+            color: #c0392b;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .extra-content {
+            font-size: 1.1rem;
+            color: #e74c3c;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #ff6b8a, #ff4757);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(255, 71, 87, 0.6);
+        }
+
+        .music-icon {
+            font-size: 24px;
+            color: white;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 120px;
+            right: 30px;
+            color: #e74c3c;
+            font-size: 1rem;
+            opacity: 0.7;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .heart {
+                width: 150px;
+                height: 150px;
+            }
+
+            .heart::before,
+            .heart::after {
+                width: 150px;
+                height: 150px;
+            }
+
+            .heart::before {
+                top: -75px;
+            }
+
+            .heart::after {
+                left: 75px;
+            }
+
+            .heart-inner {
+                width: 90px;
+                height: 90px;
+                top: 30px;
+                left: 30px;
+            }
+
+            .heart-inner::before,
+            .heart-inner::after {
+                width: 90px;
+                height: 90px;
+            }
+
+            .heart-inner::before {
+                top: -45px;
+            }
+
+            .heart-inner::after {
+                left: 45px;
+            }
+
+            .shine {
+                width: 20px;
+                height: 20px;
+                top: 20px;
+                left: 45px;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .message {
+                font-size: 1.1rem;
+            }
+
+            .music-control {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .click-hint {
+                right: 20px;
+                bottom: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .heart {
+                width: 120px;
+                height: 120px;
+            }
+
+            .heart::before,
+            .heart::after {
+                width: 120px;
+                height: 120px;
+            }
+
+            .heart::before {
+                top: -60px;
+            }
+
+            .heart::after {
+                left: 60px;
+            }
+
+            .heart-inner {
+                width: 72px;
+                height: 72px;
+                top: 24px;
+                left: 24px;
+            }
+
+            .heart-inner::before,
+            .heart-inner::after {
+                width: 72px;
+                height: 72px;
+            }
+
+            .heart-inner::before {
+                top: -36px;
+            }
+
+            .heart-inner::after {
+                left: 36px;
+            }
+
+            .title {
+                font-size: 1.5rem;
+                letter-spacing: 2px;
+            }
+
+            .message {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .extra-content {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="heart-wrapper" id="heartWrapper">
+            <div class="heart">
+                <div class="heart-inner"></div>
+                <div class="shine"></div>
+            </div>
+            <p style="text-align: center; color: #e74c3c; margin-top: 30px; font-size: 1.2rem; opacity: 0; animation: fadeInUp 2s ease-out forwards; animation-delay: 1.5s;">点击爱心看看 💘</p>
+        </div>
+
+        <div class="text-container">
+            <h1 class="title">亲爱的宝贝</h1>
+            <p class="message">
+                从遇见你的那一刻起，我的生命就变得不一样了。<br>
+                你的笑容像阳光一样温暖，你的声音像天籁般动听。<br>
+                每一天，我都感谢上天让我遇见了你。<br>
+                <strong>我爱你，永远永远...</strong>
+            </p>
+            <p class="signature">—— 爱你的人</p>
+
+            <div class="extra-info" id="extraInfo">
+                <h2 class="extra-title">💝 想对你说的话</h2>
+                <p class="extra-content">
+                    还记得我们第一次见面吗？你穿着白色的连衣裙，在阳光下笑得那么灿烂。那一刻，我的心跳都漏了一拍。<br><br>
+                    在一起的每一天，都是我生命中最美好的时光。你的温柔、你的善良、你的可爱，都让我深深着迷。<br><br>
+                    我希望能牵着你的手，走过每一个春夏秋冬，直到白发苍苍。<br><br>
+                    <strong>你愿意永远和我在一起吗？</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="music-control" id="musicControl">
+        <span class="music-icon" id="musicIcon">🎵</span>
+    </div>
+    <p class="click-hint">点击播放音乐</p>
+
+    <audio id="backgroundMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        const heartWrapper = document.getElementById('heartWrapper');
+        const extraInfo = document.getElementById('extraInfo');
+        const musicControl = document.getElementById('musicControl');
+        const musicIcon = document.getElementById('musicIcon');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const particlesContainer = document.getElementById('particles');
+
+        let isExtraInfoVisible = false;
+        let isMusicPlaying = false;
+
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (6 + Math.random() * 4) + 's';
+            particle.style.width = (5 + Math.random() * 10) + 'px';
+            particle.style.height = particle.style.width;
+            particlesContainer.appendChild(particle);
+        }
+
+        heartWrapper.addEventListener('click', () => {
+            isExtraInfoVisible = !isExtraInfoVisible;
+            extraInfo.classList.toggle('visible', isExtraInfoVisible);
+
+            const heart = heartWrapper.querySelector('.heart');
+            if (isExtraInfoVisible) {
+                heart.style.animation = 'heartbeat 0.5s ease-in-out 3';
+                setTimeout(() => {
+                    heart.style.animation = 'heartbeat 1.5s ease-in-out infinite';
+                }, 1500);
+            }
+        });
+
+        musicControl.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                backgroundMusic.pause();
+                musicIcon.textContent = '🎵';
+            } else {
+                backgroundMusic.volume = 0.3;
+                backgroundMusic.play().catch(e => {
+                    console.log('Autoplay blocked, user interaction required');
+                });
+                musicIcon.textContent = '🎶';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                musicControl.style.transform = 'translateY(0)';
+            }, 500);
+        });
+    </script>
+</body>
+</html>
